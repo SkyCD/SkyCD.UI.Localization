@@ -38,4 +38,18 @@ public sealed class LocalizationServiceTests
             directory.Delete(recursive: true);
         }
     }
+
+    [Fact]
+    public void EmbeddedCatalogsOverrideSharedKeysAndKeepOtherDefaults()
+    {
+        var localizer = new LocalizationService(languageDirectory: string.Empty);
+        var assembly = typeof(LocalizationServiceTests).Assembly;
+        var english = CultureInfo.GetCultureInfo("en");
+
+        localizer.RegisterEmbeddedCoreCatalog(assembly, "SkyCD.UI.Localization.Tests.Catalogs.Defaults.");
+        localizer.RegisterEmbeddedCoreCatalog(assembly, "SkyCD.UI.Localization.Tests.Catalogs.Application.");
+
+        Assert.Equal("Application", localizer.Get("core.example.primary", english));
+        Assert.Equal("Other", localizer.Get("core.example.secondary", english));
+    }
 }

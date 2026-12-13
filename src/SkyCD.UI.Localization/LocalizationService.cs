@@ -251,13 +251,20 @@ public sealed partial class LocalizationService : ILocalizationService
         yield return CultureInfo.GetCultureInfo("en");
     }
 
-    public void Register(string namespaceName, Func<string, string?> loadCatalog)
+    public void Register(string namespaceName, Func<string, string?> loadCatalog) =>
+        RegisterCatalog(namespaceName, loadCatalog, append: false);
+
+    private void RegisterCatalog(string namespaceName, Func<string, string?> loadCatalog, bool append)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(namespaceName);
         ArgumentNullException.ThrowIfNull(loadCatalog);
         lock (registryGate)
         {
-            providers[namespaceName] = new ProviderEntry(loadCatalog, providers.GetValueOrDefault(namespaceName)?.Current);
+            var previous = providers.GetValueOrDefault(namespaceName)?.Current;
+            Func<string, string?> current = append && previous is not null
+                ? culture => MergeCatalogs(previous(culture), loadCatalog(culture))
+                : loadCatalog;
+            providers[namespaceName] = new ProviderEntry(current, previous);
             unavailableNamespaces.RemoveWhere(entry => entry.Namespace == namespaceName);
         }
 
@@ -591,12 +598,28 @@ public sealed partial class LocalizationService : ILocalizationService
         }
     }
 
-    /// <summary>Registers a core catalog from embedded YAML files named by culture.</summary>
+    /// <summary>Adds embedded core catalogs, with newly registered values overriding earlier values.</summary>
     public void RegisterEmbeddedCoreCatalog(Assembly assembly, string resourcePrefix)
     {
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentException.ThrowIfNullOrWhiteSpace(resourcePrefix);
-        Register("core", culture => LoadCoreCatalog(assembly, resourcePrefix, culture));
+        RegisterCatalog("core", culture => LoadCoreCatalog(assembly, resourcePrefix, culture), append: true);
+    }
+
+    private static string? MergeCatalogs(string? earlier, string? later)
+    {
+        if (earlier is null || later is null)
+        {
+            return later ?? earlier;
+        }
+
+        var values = ParseFlatYaml(earlier);
+        foreach (var pair in ParseFlatYaml(later))
+        {
+            values[pair.Key] = pair.Value;
+        }
+
+        return SerializeFlatYaml(values);
     }
 
     private static string? LoadCoreCatalog(Assembly assembly, string prefix, string culture)
