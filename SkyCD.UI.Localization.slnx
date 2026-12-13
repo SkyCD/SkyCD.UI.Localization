@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="src/SkyCD.UI.Localization/SkyCD.UI.Localization.csproj" />
+    <Project Path="tests/SkyCD.UI.Localization.Tests/SkyCD.UI.Localization.Tests.csproj" />
+</Solution>
