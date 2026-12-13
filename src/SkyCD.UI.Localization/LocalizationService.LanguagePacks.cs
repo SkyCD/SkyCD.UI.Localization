@@ -83,7 +83,6 @@ public sealed partial class LocalizationService
 
                     var displayName = values.GetValueOrDefault("_name");
                     var flag = values.GetValueOrDefault("_flag");
-                    var embedded = ParseEmbeddedCore(culture.Name);
                     lock (registryGate)
                     {
                         if (!coreOverlays.TryGetValue(culture.Name, out var overlay))
@@ -97,10 +96,6 @@ public sealed partial class LocalizationService
                             if (overlay.TryGetValue(pair.Key, out var previousValue))
                             {
                                 PushOverriddenValue(culture.Name, pair.Key, previousValue);
-                            }
-                            else if (embedded.TryGetValue(pair.Key, out var embeddedValue))
-                            {
-                                PushOverriddenValue(culture.Name, pair.Key, embeddedValue);
                             }
 
                             overlay[pair.Key] = pair.Value;

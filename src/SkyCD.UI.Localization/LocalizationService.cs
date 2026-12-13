@@ -203,6 +203,11 @@ public sealed partial class LocalizationService : ILocalizationService
                     yield return previousValue;
                 }
             }
+
+            if (ParseEmbeddedCore(level.Name).TryGetValue(localKey, out var embeddedTemplate))
+            {
+                yield return embeddedTemplate;
+            }
         }
     }
 
@@ -216,6 +221,7 @@ public sealed partial class LocalizationService : ILocalizationService
                 .OrderByDescending(name => name.Length).FirstOrDefault();
         }
 
+        match ??= key.StartsWith("core.", StringComparison.Ordinal) ? "core" : null;
         if (match is null)
         {
             namespaceName = string.Empty;
@@ -253,10 +259,6 @@ public sealed partial class LocalizationService : ILocalizationService
         {
             providers[namespaceName] = new ProviderEntry(loadCatalog, providers.GetValueOrDefault(namespaceName)?.Current);
             unavailableNamespaces.RemoveWhere(entry => entry.Namespace == namespaceName);
-            if (namespaceName == "core")
-            {
-                overriddenCoreValues.Clear();
-            }
         }
 
         translator.ClearCache();
