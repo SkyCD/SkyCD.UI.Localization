@@ -14,10 +14,10 @@ with [Avalonia](https://github.com/AvaloniaUI/Avalonia) open windows update when
 ## Why this library?
 
 - It stands alone: the project file `src/SkyCD.UI.Localization/SkyCD.UI.Localization.csproj` has no
-  reference to an application or to a plugin SDK, so any consumer can register its own namespaces.
+  reference to an application or to a plugin SDK, so any program can keep its own text in YAML catalogs
+  and read it through this service.
 - Avalonia matters only to `TranslateExtension`, the one file under `src/` that uses it, so a plain
-  lookup pulls no UI framework into a console program or a service. The five direct packages are named
-  in the same project file.
+  lookup pulls no UI framework into a console program or a service.
 - The i18next engine stays private behind the service and the catalog types, so a consumer registers
   its own namespaces and reads translated strings without reaching the parser that produced them.
 - Translation failures never throw at the caller: a provider that throws or serves unparsable YAML
@@ -99,7 +99,9 @@ dotnet test SkyCD.UI.Localization.slnx -c Release --no-restore
 dotnet pack src/SkyCD.UI.Localization -c Release --no-build -o artifacts
 ```
 
-`Directory.Build.props` sets `RestorePackagesWithLockFile` and both projects commit a
+The library project declares five direct packages: `Avalonia` 12.1.6, `YamlDotNet` 18.1.0,
+`SmartFormat` 3.6.2, `I18Next.Net` 2.0.0 and `I18Next.Net.Yaml` 2.0.0. `Directory.Build.props` sets
+`RestorePackagesWithLockFile` and both projects commit a
 `packages.lock.json`, which makes the `--locked-mode` restore reproducible; there is no `global.json`. On
 a `v*` tag an extra gate checks that the tag matches `PackageVersion` before the package is published.
 `tests/SkyCD.UI.Localization.Tests` uses xunit.v3 with three tests: catalog registration with key
