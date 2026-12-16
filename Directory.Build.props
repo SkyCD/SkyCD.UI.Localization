@@ -1,6 +1,5 @@
 <Project>
     <PropertyGroup>
-        <SkyCdSdkVersion>3.0.0-alpha.79</SkyCdSdkVersion>
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.UI.Localization</RepositoryUrl>
     </PropertyGroup>
