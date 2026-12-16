@@ -120,8 +120,6 @@ Both projects set `Nullable` and enable no warnings-as-errors, so `.editorconfig
 - New NuGet dependencies must pass the SkyCD license gate (permissive licenses only; GPL/LGPL/AGPL,
   SSPL-1.0 and CC-BY-NC are rejected): https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md.
 
-Licensed under the BSD-2-Clause license in `LICENSE`.
-
 ## Third-party licenses
 
 | Component | Role here | License | Upstream |
