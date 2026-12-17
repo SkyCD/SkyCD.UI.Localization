@@ -2,6 +2,10 @@ name: Localization package
 
 on:
   pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+      - 'docs/**'
   push:
     branches: [main]
     tags: ['v*']
