@@ -25,16 +25,13 @@ with [Avalonia](https://github.com/AvaloniaUI/Avalonia) open windows update when
 
 ## Installation
 
-### From the SkyCD NuGet feed
+### From NuGet.org
 
-The package publishes to GitHub Packages on every `v*` tag. GitHub Packages needs a token with
-`read:packages` scope even for public packages, and restore needs a package source mapping entry
-for `SkyCD.*` next to the new source, or it still fails.
-
-```powershell
-dotnet nuget add source https://nuget.pkg.github.com/SkyCD/index.json --name skycd
-dotnet add package SkyCD.UI.Localization --version 0.1.0-alpha.6
+```sh
+dotnet add package SkyCD.UI.Localization --version 0.1.0
 ```
+
+The package is published through NuGet.org Trusted Publishing.
 
 ### From source
 
@@ -90,7 +87,7 @@ atomically and keeps the previous one as a fallback, `RegisterEmbeddedCoreCatalo
 
 ## Testing & Quality
 
-CI runs these steps in order on one `ubuntu-latest` runner after the pinned .NET SDK is installed:
+CI runs these steps in order on Linux, Windows and macOS ARM64 runners after the pinned .NET SDK is installed:
 
 ```sh
 dotnet restore SkyCD.UI.Localization.slnx --locked-mode

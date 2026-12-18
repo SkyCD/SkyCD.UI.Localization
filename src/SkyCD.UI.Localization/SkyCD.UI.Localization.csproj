@@ -2,9 +2,10 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <Nullable>enable</Nullable>
-        <Version>0.1.0-alpha.6</Version>
+        <Version>0.1.0</Version>
         <Description>Localization services and Avalonia translation bindings.</Description>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageIcon>package-icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
@@ -15,4 +16,7 @@
         <PackageReference Include="I18Next.Net.Yaml" Version="2.0.0"/>
         <None Include="../../LICENSE;../../README.md" Pack="true" PackagePath=""/>
     </ItemGroup>
+  <ItemGroup>
+    <None Update="package-icon.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
 </Project>
