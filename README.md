@@ -112,8 +112,6 @@ Both projects set `Nullable` and enable no warnings-as-errors, so `.editorconfig
 - Commit messages begin with `[<issue-number>]`, for example `[6] Remove the plugin SDK dependency`.
 - PRs target `main`, start with `Fixes #<issue-number>: <issue title>`, list the `Testing & Quality`
   commands you ran, and pass `dotnet format SkyCD.UI.Localization.slnx --verify-no-changes`.
-- New NuGet dependencies must pass the SkyCD license gate (permissive licenses only; GPL/LGPL/AGPL,
-  SSPL-1.0 and CC-BY-NC are rejected): https://github.com/SkyCD/SkyCD/blob/main/docs/legal/dependency-policy.md.
 
 ## Third-party licenses
 
