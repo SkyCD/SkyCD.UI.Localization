@@ -47,7 +47,7 @@ dotnet pack src/SkyCD.UI.Localization -c Release -o artifacts
 
 ## Usage
 
-Catalogs are flat or nested YAML; lookups address a `<namespace>.<key>` string.
+Catalogs are flat or nested YAML, and lookups address a `<namespace>.<key>` string.
 
 ```csharp
 using System.Globalization;
@@ -78,12 +78,10 @@ foreach (LanguagePack pack in localizer.GetAvailableLanguages())
 </Window>
 ```
 
-`Get` and `Format` throw on a null or blank key, and a template that fails to format falls back down the
-culture chain, logs one `Trace` warning per bad template and finally answers with the key itself, never
-null. `SetCulture` sets the process-wide current and default thread cultures and raises `PropertyChanged`,
-which refreshes live Avalonia bindings; the registry is lock-guarded. `Register` swaps a namespace provider
-atomically and keeps the previous one as a fallback, `RegisterEmbeddedCoreCatalog` merges embedded YAML into
-`core`, and `StripMnemonic=True` (`MnemonicText.Strip`) drops `_` and `&` access-key markers.
+- `Get` and `Format` throw on a null or blank key. A template that fails to format falls back down the culture chain, logs one `Trace` warning per bad template and finally answers with the key itself, never `null`.
+- `SetCulture` sets the process-wide current and default thread cultures and raises `PropertyChanged`, which refreshes live Avalonia bindings; the registry is lock-guarded.
+- `Register` swaps a namespace provider atomically and keeps the previous one as a fallback. `RegisterEmbeddedCoreCatalog` merges embedded YAML into `core`.
+- `StripMnemonic=True` (`MnemonicText.Strip`) drops `_` and `&` access-key markers.
 
 ## Testing & Quality
 
