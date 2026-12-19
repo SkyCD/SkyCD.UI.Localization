@@ -81,7 +81,7 @@ foreach (LanguagePack pack in localizer.GetAvailableLanguages())
 - `Get` and `Format` throw on a null or blank key. A template that fails to format falls back down the culture chain, logs one `Trace` warning per bad template and finally answers with the key itself, never `null`.
 - `SetCulture` sets the process-wide current and default thread cultures and raises `PropertyChanged`, which refreshes live Avalonia bindings; the registry is lock-guarded.
 - `Register` swaps a namespace provider atomically and keeps the previous one as a fallback. `RegisterEmbeddedCoreCatalog` merges embedded YAML into `core`.
-- `StripMnemonic=True` (`MnemonicText.Strip`) drops `_` and `&` access-key markers.
+- `StripMnemonic=True` (`MnemonicText.Strip`) drops the underscore and ampersand access-key markers.
 
 ## Testing & Quality
 
