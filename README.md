@@ -28,7 +28,7 @@ with [Avalonia](https://github.com/AvaloniaUI/Avalonia) open windows update when
 ### From NuGet.org
 
 ```sh
-dotnet add package SkyCD.UI.Localization --version 0.1.0
+dotnet add package SkyCD.UI.Localization --version 0.2.0
 ```
 
 The package is published through NuGet.org Trusted Publishing.
