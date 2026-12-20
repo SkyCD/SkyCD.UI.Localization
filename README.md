@@ -13,10 +13,10 @@ with [Avalonia](https://github.com/AvaloniaUI/Avalonia) open windows update when
 
 ## Why this library?
 
-- It stands alone: the project file `src/SkyCD.UI.Localization/SkyCD.UI.Localization.csproj` has no
+- It stands alone: the project file src/SkyCD.UI.Localization/SkyCD.UI.Localization.csproj has no
   reference to an application or to a plugin SDK, so any program can keep its own text in YAML catalogs
   and read it through this service.
-- Avalonia matters only to `TranslateExtension`, the one file under `src/` that uses it, so a plain
+- Avalonia matters only to TranslateExtension, the one file under src/ that uses it, so a plain
   lookup pulls no UI framework into a console program or a service.
 - The i18next engine stays private behind the service and the catalog types, so a consumer registers
   its own namespaces and reads translated strings without reaching the parser that produced them.
@@ -28,7 +28,7 @@ with [Avalonia](https://github.com/AvaloniaUI/Avalonia) open windows update when
 ### From NuGet.org
 
 ```sh
-dotnet add package SkyCD.UI.Localization --version 0.1.0
+dotnet add package SkyCD.UI.Localization --version 0.2.0
 ```
 
 The package is published through NuGet.org Trusted Publishing.
@@ -36,7 +36,7 @@ The package is published through NuGet.org Trusted Publishing.
 ### From source
 
 The repository restores entirely from nuget.org, so no feed token is needed to build it with the
-current .NET SDK. Then add `artifacts` as a local NuGet feed and reference `SkyCD.UI.Localization`.
+current .NET SDK. Then add artifacts as a local NuGet feed and reference SkyCD.UI.Localization.
 
 ```sh
 git clone https://github.com/SkyCD/SkyCD.UI.Localization
@@ -47,7 +47,7 @@ dotnet pack src/SkyCD.UI.Localization -c Release -o artifacts
 
 ## Usage
 
-Catalogs are flat or nested YAML, and lookups address a `<namespace>.<key>` string.
+Catalogs are flat or nested YAML, and lookups address a \<namespace\>.\<key\> string.
 
 ```csharp
 using System.Globalization;
@@ -78,10 +78,10 @@ foreach (LanguagePack pack in localizer.GetAvailableLanguages())
 </Window>
 ```
 
-- `Get` and `Format` throw on a null or blank key. A template that fails to format falls back down the culture chain, logs one `Trace` warning per bad template and finally answers with the key itself, never `null`.
-- `SetCulture` sets the process-wide current and default thread cultures and raises `PropertyChanged`, which refreshes live Avalonia bindings; the registry is lock-guarded.
-- `Register` swaps a namespace provider atomically and keeps the previous one as a fallback. `RegisterEmbeddedCoreCatalog` merges embedded YAML into `core`.
-- `StripMnemonic=True` (`MnemonicText.Strip`) drops the underscore and ampersand access-key markers.
+- Get and Format throw on a null or blank key. A template that fails to format falls back down the culture chain, logs one Trace warning per bad template and finally answers with the key itself, never null.
+- SetCulture sets the process-wide current and default thread cultures and raises PropertyChanged, which refreshes live Avalonia bindings; the registry is lock-guarded.
+- Register swaps a namespace provider atomically and keeps the previous one as a fallback. RegisterEmbeddedCoreCatalog merges embedded YAML into core.
+- StripMnemonic=True (MnemonicText.Strip) drops the underscore and ampersand access-key markers.
 
 ## Testing & Quality
 
@@ -94,37 +94,37 @@ dotnet test SkyCD.UI.Localization.slnx -c Release --no-restore
 dotnet pack src/SkyCD.UI.Localization -c Release --no-build -o artifacts
 ```
 
-The library project declares five direct packages: `Avalonia` 12.1.6, `YamlDotNet` 18.1.0,
-`SmartFormat` 3.6.2, `I18Next.Net` 2.0.0 and `I18Next.Net.Yaml` 2.0.0. `Directory.Build.props` sets
-`RestorePackagesWithLockFile` and both projects commit a
-`packages.lock.json`, which makes the `--locked-mode` restore reproducible; there is no `global.json`. On
-a `v*` tag an extra gate checks that the tag matches `PackageVersion` before the package is published.
-`tests/SkyCD.UI.Localization.Tests` uses xunit.v3 with three tests: catalog registration with key
+The library project declares five direct packages: Avalonia 12.1.6, YamlDotNet 18.1.0,
+SmartFormat 3.6.2, I18Next.Net 2.0.0 and I18Next.Net.Yaml 2.0.0. Directory.Build.props sets
+RestorePackagesWithLockFile and both projects commit a
+packages.lock.json, which makes the --locked-mode restore reproducible; there is no global.json. On
+a v\* tag an extra gate checks that the tag matches PackageVersion before the package is published.
+tests/SkyCD.UI.Localization.Tests uses xunit.v3 with three tests: catalog registration with key
 fallback, language pack resolution with fallback after explicit registration, and embedded catalog merge.
-Both projects set `Nullable` and enable no warnings-as-errors, so `.editorconfig` is the style gate.
+Both projects set Nullable and enable no warnings-as-errors, so .editorconfig is the style gate.
 
 ## Contributing
 
 - Report a bug at https://github.com/SkyCD/SkyCD.UI.Localization/issues/new with the package version,
   the OS, and a minimal repro; for app-level symptoms use https://github.com/SkyCD/SkyCD/issues.
-- Open an issue first if none covers your fix, then branch from `main` as
-  `<issue>-<short-slug>`, one issue per branch.
-- Commit messages begin with `[<issue-number>]`, for example `[6] Remove the plugin SDK dependency`.
-- PRs target `main`, start with `Fixes #<issue-number>: <issue title>`, list the `Testing & Quality`
-  commands you ran, and pass `dotnet format SkyCD.UI.Localization.slnx --verify-no-changes`.
+- Open an issue first if none covers your fix, then branch from main as
+  \<issue\>-\<short-slug\>, one issue per branch.
+- Commit messages begin with \[\<issue-number\>\], for example \[6\] Remove the plugin SDK dependency.
+- PRs target main, start with Fixes #\<issue-number\>: \<issue title\>, list the Testing \& Quality
+  commands you ran, and pass dotnet format SkyCD.UI.Localization.slnx --verify-no-changes.
 
 ## Third-party licenses
 
 | Component | Role here | License | Upstream |
 | --- | --- | --- | --- |
-| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | the UI framework behind `TranslateExtension` | MIT | AvaloniaUI/Avalonia |
+| [Avalonia](https://github.com/AvaloniaUI/Avalonia) | the UI framework behind TranslateExtension | MIT | AvaloniaUI/Avalonia |
 | [YamlDotNet](https://github.com/aaubry/YamlDotNet) | reads the catalog YAML | MIT | aaubry/YamlDotNet |
-| [SmartFormat](https://github.com/axuno/SmartFormat) | argument substitution in `Format` | MIT | axuno/SmartFormat |
+| [SmartFormat](https://github.com/axuno/SmartFormat) | argument substitution in Format | MIT | axuno/SmartFormat |
 | [I18Next.Net](https://github.com/DarkLiKally/I18Next.Net) | the translation engine and its YAML provider | Apache-2.0 | DarkLiKally/I18Next.Net |
 
-Those four files are `licence.md` (AvaloniaUI/Avalonia), `LICENSE.txt` (aaubry/YamlDotNet), `LICENSE.md`
-(axuno/SmartFormat) and `LICENSE` (DarkLiKally/I18Next.Net). The transitive `Avalonia.Remote.Protocol`,
-`Avalonia.BuildServices` and `I18Next.Net.Abstractions` carry their parent's terms, while
+Those four files are licence.md (AvaloniaUI/Avalonia), LICENSE.txt (aaubry/YamlDotNet), LICENSE.md
+(axuno/SmartFormat) and LICENSE (DarkLiKally/I18Next.Net). The transitive Avalonia.Remote.Protocol,
+Avalonia.BuildServices and I18Next.Net.Abstractions carry their parent's terms, while
 [MicroCom](https://github.com/kekekeks/MicroCom) and [ZString](https://github.com/Cysharp/ZString) are
-MIT; Avalonia also lists its own incorporated sources in `NOTICE.md`. Nothing else arrives:
-`CultureFlags` builds a flag from regional-indicator code points, so the package embeds no artwork.
+MIT; Avalonia also lists its own incorporated sources in NOTICE.md. Nothing else arrives:
+CultureFlags builds a flag from regional-indicator code points, so the package embeds no artwork.
