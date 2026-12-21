@@ -28,7 +28,7 @@ with [Avalonia](https://github.com/AvaloniaUI/Avalonia) open windows update when
 ### From NuGet.org
 
 ```sh
-dotnet add package SkyCD.UI.Localization --version 0.2.0
+dotnet add package SkyCD.UI.Localization --version 0.2.1
 ```
 
 The package is published through NuGet.org Trusted Publishing.
@@ -64,6 +64,10 @@ string missing = localizer.Get("core.common.cancel", english);      // "core.com
 LocalizationService.Current.RegisterPluginNamespace("demo", "plugins.demo");
 ILocalizationScope scope = LocalizationService.Current.ForPlugin("demo");
 string title = scope.Get("ui.title"); // from the plugins.demo namespace
+
+// The prefix is followed by each flag member name in snake_case.
+string[] attributes = localizer.GetFlagNames(System.IO.FileAttributes.ReadOnly |
+    System.IO.FileAttributes.Archive, "core.column.values.attribute_", english);
 
 localizer.SetLanguage("lt");          // switches cultures and refreshes UI bindings
 foreach (LanguagePack pack in localizer.GetAvailableLanguages())
