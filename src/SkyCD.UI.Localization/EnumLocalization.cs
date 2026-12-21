@@ -36,10 +36,7 @@ public static class EnumLocalization
         }
 
         var mask = ToBits(value);
-        var members = Enum.GetNames<TEnum>()
-            .Select(name => (Name: name, Bits: ToBits(Enum.Parse<TEnum>(name))))
-            .DistinctBy(member => member.Bits)
-            .ToArray();
+        var members = GetNamedMembers<TEnum>();
         if (mask == 0)
         {
             var zero = members.FirstOrDefault(member => member.Bits == 0);
@@ -47,6 +44,27 @@ public static class EnumLocalization
             yield break;
         }
 
+        var (selected, remaining) = SelectFlagMembers(mask, members);
+        foreach (var member in selected.OrderBy(member => member.Bits))
+        {
+            yield return GetEntry(member.Name, keyPrefix);
+        }
+
+        if (remaining != 0)
+        {
+            yield return (null, "0x" + remaining.ToString("X", CultureInfo.InvariantCulture));
+        }
+    }
+
+    private static (string Name, ulong Bits)[] GetNamedMembers<TEnum>() where TEnum : struct, Enum =>
+        Enum.GetNames<TEnum>()
+            .Select(name => (Name: name, Bits: ToBits(Enum.Parse<TEnum>(name))))
+            .DistinctBy(member => member.Bits)
+            .ToArray();
+
+    private static (List<(string Name, ulong Bits)> Selected, ulong Remaining) SelectFlagMembers(
+        ulong mask, (string Name, ulong Bits)[] members)
+    {
         var remaining = mask;
         var selected = new List<(string Name, ulong Bits)>();
         foreach (var member in members.Where(member => BitOperations.IsPow2(member.Bits)))
@@ -70,15 +88,7 @@ public static class EnumLocalization
             }
         }
 
-        foreach (var member in selected.OrderBy(member => member.Bits))
-        {
-            yield return GetEntry(member.Name, keyPrefix);
-        }
-
-        if (remaining != 0)
-        {
-            yield return (null, "0x" + remaining.ToString("X", CultureInfo.InvariantCulture));
-        }
+        return (selected, remaining);
     }
 
     private static ulong ToBits<TEnum>(TEnum value) where TEnum : struct, Enum =>
