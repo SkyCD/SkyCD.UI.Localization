@@ -10,21 +10,20 @@ namespace SkyCD.UI.Localization;
 /// <summary>Translates flags enum members using a key prefix and their snake_case names.</summary>
 public static class EnumLocalization
 {
-    public static string FormatFlags<TEnum>(this ILocalizationService localizer, TEnum value, string keyPrefix,
-        CultureInfo? culture = null, string separator = ", ") where TEnum : struct, Enum =>
-        FormatFlags(value, keyPrefix, key => localizer.Get(key, culture), separator);
+    public static string[] GetFlagNames<TEnum>(this ILocalizationService localizer, TEnum value, string keyPrefix,
+        CultureInfo? culture = null) where TEnum : struct, Enum =>
+        GetFlagNames(value, keyPrefix, key => localizer.Get(key, culture));
 
-    public static string FormatFlags<TEnum>(this ILocalizationScope localizer, TEnum value, string keyPrefix,
-        CultureInfo? culture = null, string separator = ", ") where TEnum : struct, Enum =>
-        FormatFlags(value, keyPrefix, key => localizer.Get(key, culture), separator);
+    public static string[] GetFlagNames<TEnum>(this ILocalizationScope localizer, TEnum value, string keyPrefix,
+        CultureInfo? culture = null) where TEnum : struct, Enum =>
+        GetFlagNames(value, keyPrefix, key => localizer.Get(key, culture));
 
     /// <summary>
-    /// Formats individual named flags in ascending bit order. Composite members can identify otherwise
+    /// Returns translated names of individual flags in ascending bit order. Composite members can identify otherwise
     /// unnamed combinations. Unrecognized bits are appended in hexadecimal and missing translations
     /// fall back to readable member names. The prefix includes any separator before the member name.
     /// </summary>
-    public static string FormatFlags<TEnum>(TEnum value, string keyPrefix, Func<string, string?> resolveName,
-        string separator = ", ") where TEnum : struct, Enum
+    public static string[] GetFlagNames<TEnum>(TEnum value, string keyPrefix, Func<string, string?> resolveName) where TEnum : struct, Enum
     {
         ArgumentNullException.ThrowIfNull(keyPrefix);
         ArgumentNullException.ThrowIfNull(resolveName);
@@ -41,7 +40,7 @@ public static class EnumLocalization
         if (mask == 0)
         {
             var zero = members.FirstOrDefault(member => member.Bits == 0);
-            return zero.Name is null ? "0" : Translate(zero.Name, keyPrefix, resolveName);
+            return [zero.Name is null ? "0" : Translate(zero.Name, keyPrefix, resolveName)];
         }
 
         var remaining = mask;
@@ -74,7 +73,7 @@ public static class EnumLocalization
             names.Add("0x" + remaining.ToString("X", CultureInfo.InvariantCulture));
         }
 
-        return string.Join(separator, names);
+        return names.ToArray();
     }
 
     private static ulong ToBits<TEnum>(TEnum value) where TEnum : struct, Enum =>

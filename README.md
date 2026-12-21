@@ -66,7 +66,7 @@ ILocalizationScope scope = LocalizationService.Current.ForPlugin("demo");
 string title = scope.Get("ui.title"); // from the plugins.demo namespace
 
 // The prefix is followed by each flag member name in snake_case.
-string attributes = localizer.FormatFlags(System.IO.FileAttributes.ReadOnly |
+string[] attributes = localizer.GetFlagNames(System.IO.FileAttributes.ReadOnly |
     System.IO.FileAttributes.Archive, "core.column.values.attribute_", english);
 
 localizer.SetLanguage("lt");          // switches cultures and refreshes UI bindings
