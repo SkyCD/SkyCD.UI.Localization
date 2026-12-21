@@ -51,21 +51,24 @@ public sealed class EnumLocalizationTests
     [Fact]
     public void PreservesUnknownBitsAndSignedWidth()
     {
-        Assert.Equal(new[] { "First", "High", "0x4" }, EnumLocalization.GetFlagNames((Signed)unchecked((sbyte)0x85), "", _ => null));
-        Assert.Equal(new[] { "0" }, EnumLocalization.GetFlagNames((Signed)0, "", _ => null));
-        Assert.Equal(new[] { "Read only", "High bit", "0x8" }, EnumLocalization.GetFlagNames(
-            Sample.ReadOnly | Sample.HighBit | (Sample)8, "", _ => null));
+        var localizer = new LocalizationService(languageDirectory: string.Empty);
+        Assert.Equal(new[] { "First", "High", "0x4" }, localizer.GetFlagNames((Signed)unchecked((sbyte)0x85), "example.flags."));
+        Assert.Equal(new[] { "0" }, localizer.GetFlagNames((Signed)0, "example.flags."));
+        Assert.Equal(new[] { "Read only", "High bit", "0x8" }, localizer.GetFlagNames(
+            Sample.ReadOnly | Sample.HighBit | (Sample)8, "example.flags."));
     }
 
     [Fact]
     public void ReturnsNamedCompositeWhenIndividualMembersAreMissing()
     {
-        Assert.Equal(new[] { "Pair" }, EnumLocalization.GetFlagNames(Composite.Pair, "", _ => null));
+        var localizer = new LocalizationService(languageDirectory: string.Empty);
+        Assert.Equal(new[] { "Pair" }, localizer.GetFlagNames(Composite.Pair, "example.flags."));
     }
 
     [Fact]
     public void RejectsNonFlagsEnums()
     {
-        Assert.Throws<ArgumentException>(() => EnumLocalization.GetFlagNames(DayOfWeek.Monday, "", _ => null));
+        var localizer = new LocalizationService(languageDirectory: string.Empty);
+        Assert.Throws<ArgumentException>(() => localizer.GetFlagNames(DayOfWeek.Monday, "example.flags."));
     }
 }

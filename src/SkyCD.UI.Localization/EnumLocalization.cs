@@ -10,23 +10,26 @@ namespace SkyCD.UI.Localization;
 /// <summary>Translates flags enum members using a key prefix and their snake_case names.</summary>
 public static class EnumLocalization
 {
+    /// <summary>Returns translated flag names in ascending bit order.</summary>
     public static string[] GetFlagNames<TEnum>(this ILocalizationService localizer, TEnum value, string keyPrefix,
         CultureInfo? culture = null) where TEnum : struct, Enum =>
-        GetFlagNames(value, keyPrefix, key => localizer.Get(key, culture));
+        GetFlagEntries(value, keyPrefix)
+            .Select(entry => entry.Key is null ? entry.Fallback :
+                Resolve(entry.Key, entry.Fallback, localizer.Get(entry.Key, culture)))
+            .ToArray();
 
+    /// <summary>Returns translated flag names in ascending bit order within a namespace.</summary>
     public static string[] GetFlagNames<TEnum>(this ILocalizationScope localizer, TEnum value, string keyPrefix,
         CultureInfo? culture = null) where TEnum : struct, Enum =>
-        GetFlagNames(value, keyPrefix, key => localizer.Get(key, culture));
+        GetFlagEntries(value, keyPrefix)
+            .Select(entry => entry.Key is null ? entry.Fallback :
+                Resolve(entry.Key, entry.Fallback, localizer.Get(entry.Key, culture)))
+            .ToArray();
 
-    /// <summary>
-    /// Returns translated names of individual flags in ascending bit order. Composite members can identify otherwise
-    /// unnamed combinations. Unrecognized bits are appended in hexadecimal and missing translations
-    /// fall back to readable member names. The prefix includes any separator before the member name.
-    /// </summary>
-    public static string[] GetFlagNames<TEnum>(TEnum value, string keyPrefix, Func<string, string?> resolveName) where TEnum : struct, Enum
+    private static IEnumerable<(string? Key, string Fallback)> GetFlagEntries<TEnum>(TEnum value, string keyPrefix)
+        where TEnum : struct, Enum
     {
         ArgumentNullException.ThrowIfNull(keyPrefix);
-        ArgumentNullException.ThrowIfNull(resolveName);
         if (!typeof(TEnum).IsDefined(typeof(FlagsAttribute), inherit: false))
         {
             throw new ArgumentException("The enum type must have the Flags attribute.", nameof(value));
@@ -40,7 +43,8 @@ public static class EnumLocalization
         if (mask == 0)
         {
             var zero = members.FirstOrDefault(member => member.Bits == 0);
-            return [zero.Name is null ? "0" : Translate(zero.Name, keyPrefix, resolveName)];
+            yield return zero.Name is null ? (null, "0") : GetEntry(zero.Name, keyPrefix);
+            yield break;
         }
 
         var remaining = mask;
@@ -66,30 +70,29 @@ public static class EnumLocalization
             }
         }
 
-        var names = selected.OrderBy(member => member.Bits)
-            .Select(member => Translate(member.Name, keyPrefix, resolveName)).ToList();
-        if (remaining != 0)
+        foreach (var member in selected.OrderBy(member => member.Bits))
         {
-            names.Add("0x" + remaining.ToString("X", CultureInfo.InvariantCulture));
+            yield return GetEntry(member.Name, keyPrefix);
         }
 
-        return names.ToArray();
+        if (remaining != 0)
+        {
+            yield return (null, "0x" + remaining.ToString("X", CultureInfo.InvariantCulture));
+        }
     }
 
     private static ulong ToBits<TEnum>(TEnum value) where TEnum : struct, Enum =>
         ulong.Parse(value.ToString("X"), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
 
-    private static string Translate(string name, string keyPrefix, Func<string, string?> resolveName)
+    private static (string Key, string Fallback) GetEntry(string name, string keyPrefix)
     {
         var memberKey = JsonNamingPolicy.SnakeCaseLower.ConvertName(name);
-        var key = keyPrefix + memberKey;
-        var translated = resolveName(key);
-        if (!string.IsNullOrEmpty(translated) && !string.Equals(translated, key, StringComparison.Ordinal))
-        {
-            return translated;
-        }
-
         var readable = memberKey.Replace('_', ' ');
-        return char.ToUpperInvariant(readable[0]) + readable[1..];
+        return (keyPrefix + memberKey, char.ToUpperInvariant(readable[0]) + readable[1..]);
     }
+
+    private static string Resolve(string key, string fallback, string translation) =>
+        string.IsNullOrEmpty(translation) || string.Equals(translation, key, StringComparison.Ordinal)
+            ? fallback
+            : translation;
 }
