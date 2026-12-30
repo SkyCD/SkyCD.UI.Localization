@@ -7,6 +7,19 @@ namespace SkyCD.UI.Localization.Tests;
 public sealed class LocalizationServiceTests
 {
     [Fact]
+    public void I18Next_ResolvesDottedKeysThroughTheRegisteredNamespace()
+    {
+        var service = new LocalizationService();
+        service.Register("plugins.example", language => language == "en" ? "description: Catalog" : null);
+
+        var key = service.GetI18NextKey("plugins.example.description");
+
+        Assert.Equal("plugins.example:description", key);
+        Assert.Equal("Catalog", service.I18Next.T(key!));
+        Assert.Null(service.GetI18NextKey("unregistered.description"));
+    }
+
+    [Fact]
     public void RegistersConsumerCatalogWithoutComponentDefaults()
     {
         var localizer = new LocalizationService(languageDirectory: string.Empty);

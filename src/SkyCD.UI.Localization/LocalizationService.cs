@@ -57,6 +57,17 @@ public sealed partial class LocalizationService : ILocalizationService
         }
     }
 
+    /// <summary>Gets the I18Next instance configured with this service's catalogs and culture.</summary>
+    public II18Next I18Next => i18n;
+
+    /// <summary>Converts a registered dotted key to an explicit I18Next namespace and key.</summary>
+    /// <returns>The I18Next key, or null when the key has no recognized namespace.</returns>
+    public string? GetI18NextKey(string key)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        return TrySplitKey(key, out var namespaceName, out var localKey) ? $"{namespaceName}:{localKey}" : null;
+    }
+
     public CultureInfo CurrentCulture { get; private set; } = CultureInfo.CurrentUICulture;
 
     public event PropertyChangedEventHandler? PropertyChanged;
